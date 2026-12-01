@@ -5,11 +5,12 @@
 command:
   rsyslog_filecreatemode:
     title: 6.1.2.4 | Ensure rsyslog log file creation mode is configured
-    exec: grep -P '^\$FileCreateMode' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+    exec: grep -hPs '^\h*\$FileCreateMode\b' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
     exit-status:
       or: [0, 1, 2]
     stdout:
-    - '/^\$FileCreateMode\s+0?640/'
+    - '/^\s*\$FileCreateMode\s+0[0246][024]0\b/'
+    - '!/^\s*\$FileCreateMode\s+0?([1357][0-7][0-7]|[0-7][1235-7][0-7]|[0-7][0-7][1-7])\b/'
     meta:
       server: 1
       workstation: 1

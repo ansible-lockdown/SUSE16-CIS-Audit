@@ -2,7 +2,7 @@
 
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_4_1_7 }}
-    {{ if eq .Vars.suse16cis_firewall "firewalld" }}
+    {{ if and (eq .Vars.suse16cis_firewall "firewalld") (eq .Vars.suse16cis_firewall_package "firewalld") }}
 command:
   cis_4_1_7:
     title: 4.1.7 | Ensure firewalld services and ports are configured

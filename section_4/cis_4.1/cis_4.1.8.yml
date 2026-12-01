@@ -2,14 +2,14 @@
 
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_4_1_8 }}
-    {{ if eq .Vars.suse16cis_firewall "firewalld" }}
+    {{ if and (eq .Vars.suse16cis_firewall "firewalld") (eq .Vars.suse16cis_firewall_package "firewalld") }}
 command:
   cis_4_1_8:
     title: 4.1.8 | Configure firewall to drop all traffic
     exit-status: 0
     exec: "firewall-cmd --get-default-zone"
     stdout:
-      - 'drop'
+      - '/^drop$/'
     meta:
       server: 1
       workstation: 1

@@ -5,11 +5,12 @@
 command:
   rsyslog_gtls_configured:
     title: 6.1.2.10 | Ensure rsyslog forwarding uses gtls
-    exec: grep -P '^\$DefaultNetstreamDriver\s+gtls' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+    skip: {{ not .Vars.suse16cis_remote_log_server }}
+    exec: grep -hPsi -- '^\h*(\$DefaultNetstreamDriver\h+gtls\b|.*\bStreamDriver="?gtls"?)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
     exit-status:
       or: [0, 1, 2]
     stdout:
-    - '/^\$DefaultNetstreamDriver\s+gtls/'
+    - '/(?i)(\$DefaultNetstreamDriver\s+gtls\b|\bStreamDriver="?gtls"?)/'
     meta:
       server: 2
       workstation: 2

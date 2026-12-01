@@ -11,10 +11,11 @@ command:
       - 0
       - 1
     stdout:
-    - '/auth: .*(sha512|yesencrypt)/'
-    - '/account: .*(sha512|yesencrypt)/'
-    - '/password: .*(sha512|yesencrypt)/'
-    - '/session: .*(sha512|yesencrypt)/'
+    - '/auth: .*(sha512|yescrypt)/'
+    - '/account: .*(sha512|yescrypt)/'
+    - '/password: .*(sha512|yescrypt)/'
+    - '/session: .*(sha512|yescrypt)/'
+    skip: {{ if hasKey .Vars "suse16cis_disruption_high" }}{{ not .Vars.suse16cis_disruption_high }}{{ else }}false{{ end }}
     meta:
       server: 1
       workstation: 1

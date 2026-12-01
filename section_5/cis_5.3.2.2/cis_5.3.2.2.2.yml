@@ -5,14 +5,15 @@
 command:
   difok_check_not_pam:
     title: 5.3.2.2.2 | Ensure password number of changed characters is configured
-    exec: grep -Psi -- '^\h*difok\h*=\h*([2-9]|[1-9][0-9]+)\b' /etc/security/pwquality.conf /etc/security/pwquality.conf.d/*.conf
+    exec: grep -Psi -- '^\h*difok\h*=' /etc/security/pwquality.conf /etc/security/pwquality.conf.d/*.conf
     exit-status:
       or:
       - 0
       - 1
       - 2
     stdout:
-    - '/.*:difok\s*=\s*([2-9]|1[0-9])/'
+    - '/.*:difok\s*=\s*([2-9]|[1-9][0-9]+)\b/'
+    - '!/.*:difok\s*=\s*[01]\b/'
     meta:
       server: 1
       workstation: 1

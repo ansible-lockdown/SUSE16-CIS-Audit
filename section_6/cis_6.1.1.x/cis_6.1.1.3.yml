@@ -5,12 +5,10 @@
 command:
   journald_compress:
     title: 6.1.1.3 | Ensure journald Compress is configured
-    exec: grep -i compress /etc/systemd/journald.conf /etc/systemd/journald.conf.d/*
-    exit-status:
-      or: [0, 1, 2]
+    exec: systemd-analyze cat-config systemd/journald.conf | grep -i '^\s*Compress\s*=' | tail -n 1
+    exit-status: 0
     stdout:
-    - '/(?i)^.*:Compress\s*=\s*yes/'
-    - '!/(?i)^.*:Compress\s*=\s*no/'
+    - '/(?i)^\s*Compress\s*=\s*yes\s*$/'
     meta:
       server: 1
       workstation: 1

@@ -5,10 +5,14 @@
 command:
   umask_profile_d:
     title: 5.4.3.4 | Ensure default user umask in /etc/profile.d is configured
-    exit-status: 0
-    exec: "grep -Pi -- '^\\h*umask\\h+0[2-7][7]\\b' /etc/profile.d/60-default_umask.sh"
+    exit-status:
+      or:
+      - 0
+      - 1
+      - 2
+    exec: "grep -Psi -- '^\\h*umask\\h+0?[0-7][2367]7\\b' /etc/profile.d/*.sh /usr/etc/profile.d/*.sh"
     stdout:
-      - '/umask\s+0[2-7][7]/'
+      - '/(?i)umask\s+0?[0-7][2367]7\b/'
     meta:
       server: 1
       workstation: 1

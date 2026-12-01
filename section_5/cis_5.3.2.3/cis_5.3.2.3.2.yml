@@ -12,6 +12,7 @@ command:
       - 1
     stdout:
     - '/password:.*enforce_for_root/'
+    skip: {{ if hasKey .Vars "suse16cis_disruption_high" }}{{ not .Vars.suse16cis_disruption_high }}{{ else }}false{{ end }}
     meta:
       server: 1
       workstation: 1

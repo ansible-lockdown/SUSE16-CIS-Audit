@@ -3,13 +3,12 @@
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_5_1_19 }}
 command:
-  ssh_empty_passwd:
-    title: 5.1.19 | Ensure sshd PermitEmptyPasswords is disabled | live
-    exec: "sshd -T 2>/dev/null | grep -i '^permitemptypasswords' || true"
+  sshd_permitemptypasswords:
+    title: 5.1.19 | Ensure sshd PermitEmptyPasswords is disabled
+    exec: "sshd -T 2>/dev/null | grep -Ei '^permitemptypasswords[[:space:]]'"
     exit-status: 0
     stdout:
-    - '/(?i)PermitEmptyPasswords no/'
-    - '!/(?i)PermitEmptyPasswords yes/'
+    - '/(?i)^permitemptypasswords\s+no$/'
     meta:
       server: 1
       workstation: 1

@@ -20,9 +20,23 @@ command:
   lsmod_sctp:
     title: 3.2.6 | Ensure sctp kernel module is not available | running sctp
     exit-status: 1
-    exec: lsmod | grep -i sctp
+    exec: lsmod | grep -Ew '^sctp'
     stdout:
     - '!/^.*/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.2.6
+      NIST800-53R5:
+      - CM-7
+      - SI-4
+  blacklist_sctp:
+    title: 3.2.6 | Ensure sctp kernel module is not available | sctp deny listed
+    exit-status: 0
+    exec: "modprobe --showconfig | grep -P -- '^blacklist\\h+sctp$'"
+    stdout:
+    - '/^blacklist\s+sctp$/'
     meta:
       server: 1
       workstation: 1

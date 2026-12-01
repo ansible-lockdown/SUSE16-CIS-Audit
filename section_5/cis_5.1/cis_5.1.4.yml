@@ -4,14 +4,12 @@
   {{ if .Vars.suse16cis_rule_5_1_4 }}
 command:
   sshd_access_limited:
-    title: 5.1.4 | Ensure sshd access is configured | config
-    exec: grep -Ei "^(Allow|Deny)(Users|Groups)" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
-    exit-status:
-      or:
-      - 0
-      - 1
+    title: 5.1.4 | Ensure sshd access is configured
+    exec: "sshd -T 2>/dev/null | grep -Ei '^(allow|deny)(users|groups)[[:space:]]'"
+    exit-status: 0
     stdout:
-    - "/(?i)(allowusers {{ .Vars.suse16cis_sshd_allow_users }}|allowgroups {{ .Vars.suse16cis_sshd_allow_groups }}|denyusers {{ .Vars.suse16cis_sshd_deny_users }}|denygroups {{ .Vars.suse16cis_sshd_deny_groups }} )/"
+    - '/(?i)^(allow|deny)(users|groups)\s+\S+/'
+    skip: {{ if or .Vars.suse16cis_sshd_allow_users .Vars.suse16cis_sshd_allow_groups .Vars.suse16cis_sshd_deny_users .Vars.suse16cis_sshd_deny_groups }}false{{ else }}true{{ end }}
     meta:
       server: 1
       workstation: 1

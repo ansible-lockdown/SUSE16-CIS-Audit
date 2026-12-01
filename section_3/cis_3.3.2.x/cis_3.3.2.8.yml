@@ -2,11 +2,31 @@
 
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_3_3_2_8 }}
+  {{ $ipv6 := regexMatch `(?m)^TCPv6 ` (readFile "/proc/net/protocols") }}
 kernel-param:
   net_ipv6_conf_default_accept_ra:
-    title: 3.3.2.8 | Ensure net.ipv6.conf.default.accept_ra is configured
+    title: 3.3.2.8 | Ensure net.ipv6.conf.default.accept_ra is configured | running config
     name: net.ipv6.conf.default.accept_ra
     value: '0'
+    skip: {{ not $ipv6 }}
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.3.2.8
+      NIST800-53R5:
+      - CM-6
+command:
+  net_ipv6_conf_default_accept_ra_sysctl_conf:
+    title: 3.3.2.8 | Ensure net.ipv6.conf.default.accept_ra is configured | effective systemd-sysctl config
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?net(\.|/)ipv6(\.|/)conf(\.|/)default(\.|/)accept_ra\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "net.ipv6.conf.default.accept_ra=$l_value"
+    exit-status: 0
+    skip: {{ not $ipv6 }}
+    stdout:
+    - '/^net\.ipv6\.conf\.default\.accept_ra=0$/'
     meta:
       server: 1
       workstation: 1

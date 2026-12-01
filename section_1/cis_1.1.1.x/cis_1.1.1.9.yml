@@ -17,9 +17,19 @@ command:
   blacklist_udf:
     title: 1.1.1.9 | Ensure udf kernel module is not available | blacklist
     exit-status: 0
-    exec: grep udf /etc/modprobe.d/*.conf
+    exec: modprobe --showconfig | grep -P -- '^blacklist\h+udf$'
     stdout:
-      - '/blacklist udf/'
+      - '/^blacklist udf$/'
+    meta:
+      server: 2
+      workstation: 2
+      CIS_ID: 1.1.1.9
+      NIST800-53R5: CM-7
+file:
+  sys_module_udf:
+    title: 1.1.1.9 | Ensure udf kernel module is not available | not loaded
+    path: /sys/module/udf
+    exists: false
     meta:
       server: 2
       workstation: 2

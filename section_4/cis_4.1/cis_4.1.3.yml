@@ -2,7 +2,7 @@
 
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_4_1_3 }}
-    {{ if eq .Vars.suse16cis_firewall "firewalld" }}
+    {{ if and (eq .Vars.suse16cis_firewall "firewalld") (eq .Vars.suse16cis_firewall_package "firewalld") }}
 service:
   firewalld:
     title: 4.1.3 | Ensure firewalld.service is configured

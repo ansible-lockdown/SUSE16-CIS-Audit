@@ -2,11 +2,13 @@
 
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_1_1_2_1_3 }}
+  {{ $mounted := regexMatch `(?m)^\S+ /tmp ` (readFile "/proc/self/mounts") }}
 mount:
   tmp_nosuid_options:
     title: 1.1.2.1.3 | Ensure nosuid option set on /tmp partition
     mountpoint: /tmp
     exists: true
+    skip: {{ not $mounted }}
     opts:
     - nosuid
     meta:
@@ -25,9 +27,10 @@ command:
       if [ "$(systemctl show tmp.mount -p SourcePath --value)" = "/etc/fstab" ]; then
         findmnt --fstab -n -o OPTIONS /tmp
       else
-        systemctl cat tmp.mount 2>/dev/null | awk -F= '/^Options=/{print $2}'
+        systemctl cat tmp.mount 2>/dev/null | sed -n 's/^Options=//p' | tail -n 1
       fi
     exit-status: 0
+    skip: {{ not $mounted }}
     stdout:
     - '/\bnosuid\b/'
     meta:

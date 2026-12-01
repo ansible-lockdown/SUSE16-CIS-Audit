@@ -20,7 +20,8 @@ file:
     exists: true
     owner: root
     group: root
-    mode: "0640"
+    mode:
+      match-regexp: '^0[0246][04]0$'
     meta:
       server: 1
       workstation: 1

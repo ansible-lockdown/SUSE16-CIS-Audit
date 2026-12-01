@@ -8,7 +8,7 @@ file:
     path: /etc/crypto-policies/state/CURRENT.pol
     exists: true
     contents:
-    - '!/^mac\s*=\s*.*64/'
+    - '!/(?i)(^\s*mac\s*=\s*([^#\n\r]+)?-128|hmac-sha1)/'
     meta:
       server: 1
       workstation: 1

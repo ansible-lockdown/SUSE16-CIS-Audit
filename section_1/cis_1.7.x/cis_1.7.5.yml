@@ -6,7 +6,7 @@ command:
   sshd_banner_content:
     title: 1.7.5 | Ensure sshd warning Banner is configured
     exec: |
-      b="$(sshd -T 2>/dev/null | awk '$1 == "banner" {print $2}')"
+      b="$(sshd -T 2>/dev/null | awk 'tolower($1) == "banner" {print $2}')"
       [ -n "$b" ] && [ "$b" != none ] && [ -r "$b" ] || exit 0
       grep -Psi "(\\\\v|\\\\r|\\\\m|\\\\s|\b$(grep '^ID=' /etc/os-release | cut -d= -f2 | tr -d '\"')\b)" "$b" || true
     exit-status: 0

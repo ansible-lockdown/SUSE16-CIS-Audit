@@ -5,11 +5,12 @@
 command:
   ssh_listen_address:
     title: 5.1.24 | Ensure sshd ListenAddress is configured
+    exec: "sshd -T 2>/dev/null | grep -Ei '^listenaddress[[:space:]]'"
     exit-status: 0
-    exec: "sshd -T | grep -i '^listenaddress'"
     stdout:
-      - '!/(?i)^listenaddress 0\.0\.0\.0/'
-      - '!/(?i)^listenaddress \[?::\]?(:|$)/'
+    - '/(?i)^listenaddress\s+\S+/'
+    - '!/(?i)^listenaddress\s+0\.0\.0\.0(:|$)/'
+    - '!/(?i)^listenaddress\s+\[?::\]?(:|$)/'
     meta:
       server: 2
       workstation: 2

@@ -6,9 +6,12 @@ command:
   sshd_banner_file_perms:
     title: 1.7.9 | Ensure access to sshd warning banner is configured
     exit-status: 0
-    exec: "stat -Lc '%a %U %G' $(sshd -T 2>/dev/null | awk 'tolower($1)==\"banner\" {print $2}')"
+    exec: |
+      b="$(sshd -T 2>/dev/null | awk 'tolower($1) == "banner" {print $2}')"
+      if [ -z "$b" ] || [ "$b" = none ]; then echo "no sshd banner file configured"; exit 0; fi
+      stat -Lc '%a %U %G' "$b"
     stdout:
-    - '/^[0-6][04][04] root root$/'
+    - '/^([0-6][04][04] root root|no sshd banner file configured)$/'
     meta:
       server: 1
       workstation: 1

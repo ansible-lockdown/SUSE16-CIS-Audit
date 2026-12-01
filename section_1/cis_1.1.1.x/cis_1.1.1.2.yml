@@ -17,9 +17,19 @@ command:
   blacklist_firewire_core:
     title: 1.1.1.2 | Ensure firewire-core kernel module is not available | blacklist
     exit-status: 0
-    exec: grep firewire-core /etc/modprobe.d/*.conf
+    exec: modprobe --showconfig | grep -P -- '^blacklist\h+firewire[-_]core$'
     stdout:
-      - '/blacklist firewire-core/'
+      - '/^blacklist firewire[-_]core$/'
+    meta:
+      server: 1
+      workstation: 2
+      CIS_ID: 1.1.1.2
+      NIST800-53R5: CM-7
+file:
+  sys_module_firewire_core:
+    title: 1.1.1.2 | Ensure firewire-core kernel module is not available | not loaded
+    path: /sys/module/firewire_core
+    exists: false
     meta:
       server: 1
       workstation: 2

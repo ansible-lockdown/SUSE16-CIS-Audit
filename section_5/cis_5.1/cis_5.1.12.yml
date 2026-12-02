@@ -3,14 +3,13 @@
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_5_1_12 }}
 command:
-  no_weak_ssh_kex:
+  sshd_kexalgorithms:
     title: 5.1.12 | Ensure sshd KexAlgorithms is configured
-    exec: sshd -T | grep -Pi -- 'kexalgorithms\h+([^#\n\r]+,)?(diffie-hellman-group1-sha1|diffie-hellman-group14-sha1|diffie-hellman-group-exchange-sha1)\b'
-    exit-status:
-      or:
-      - 0
-      - 1
-    stdout: ['!/./']
+    exec: "sshd -T 2>/dev/null | grep -Ei '^kexalgorithms[[:space:]]'"
+    exit-status: 0
+    stdout:
+    - '/(?i)^kexalgorithms\s+\S+/'
+    - '!/(?i)^kexalgorithms\s+"?(\S+,)?(diffie-hellman-group1-sha1|diffie-hellman-group14-sha1|diffie-hellman-group-exchange-sha1)(,|"|$)/'
     meta:
       server: 1
       workstation: 1

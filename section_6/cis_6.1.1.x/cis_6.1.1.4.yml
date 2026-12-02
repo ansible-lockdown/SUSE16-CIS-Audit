@@ -5,12 +5,10 @@
 command:
   journald_storage:
     title: 6.1.1.4 | Ensure journald Storage is configured
-    exec: grep -i storage /etc/systemd/journald.conf /etc/systemd/journald.conf.d/*
-    exit-status:
-      or: [0, 1, 2]
+    exec: systemd-analyze cat-config systemd/journald.conf | grep -i '^\s*Storage\s*=' | tail -n 1
+    exit-status: 0
     stdout:
-    - '/(?i)^.*:Storage\s*=\s*persistent/'
-    - '!/(?i)^.*:Storage\s*=\s*none/'
+    - '/(?i)^\s*Storage\s*=\s*persistent\s*$/'
     meta:
       server: 1
       workstation: 1

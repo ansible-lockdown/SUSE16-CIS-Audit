@@ -40,9 +40,7 @@ gossfile:
   section_5/cis_5.4.3/*.yml: {}
   {{ end }}
   {{ if .Vars.suse16cis_section6 }}
-  {{ if eq .Vars.suse16cis_syslog "journald" }}
   section_6/cis_6.1.1.x/*.yml: {}
-  {{ end }}
   {{ if eq .Vars.suse16cis_syslog "rsyslog" }}
   section_6/cis_6.1.2.x/*.yml: {}
   {{ end }}

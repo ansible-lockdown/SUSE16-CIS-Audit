@@ -16,7 +16,7 @@ file:
       CIS_ID:
       - 4.1.1
       NIST800-53R5:
-      - NA
+      - CA-9
 service:
   firewalld_stopped:
     title: 4.1.1 | Ensure firewalld is installed | firewalld service stopped
@@ -29,7 +29,7 @@ service:
       CIS_ID:
       - 4.1.1
       NIST800-53R5:
-      - NA
+      - CA-9
   nftables_running:
     title: 4.1.1 | Ensure firewalld is installed | nftables running
     name: nftables
@@ -41,8 +41,8 @@ service:
       CIS_ID:
       - 4.1.1
       NIST800-53R5:
-      - NA
-  iptables_stopped:
+      - CA-9
+  iptables_stopped_nftables:
     title: 4.1.1 | Ensure firewalld is installed | iptables stopped
     name: iptables
     enabled: false
@@ -53,9 +53,9 @@ service:
       CIS_ID:
       - 4.1.1
       NIST800-53R5:
-      - NA
+      - CA-9
   {{ end }}
-  {{ if eq .Vars.suse16cis_firewall "firewalld" }}
+  {{ if and (eq .Vars.suse16cis_firewall "firewalld") (eq .Vars.suse16cis_firewall_package "firewalld") }}
 package:
   firewalld_installed:
     title: 4.1.1 | Ensure firewalld is installed | firewalld installed
@@ -67,7 +67,7 @@ package:
       CIS_ID:
       - 4.1.1
       NIST800-53R5:
-      - NA
+      - CA-9
 service:
   firewalld_started:
     title: 4.1.1 | Ensure firewalld is installed | firewalld running and enabled
@@ -80,7 +80,7 @@ service:
       CIS_ID:
       - 4.1.1
       NIST800-53R5:
-      - NA
+      - CA-9
   nftables_stopped:
     title: 4.1.1 | Ensure firewalld is installed | nftables stopped
     name: nftables
@@ -92,7 +92,7 @@ service:
       CIS_ID:
       - 4.1.1
       NIST800-53R5:
-      - NA
+      - CA-9
   iptables_stopped:
     title: 4.1.1 | Ensure firewalld is installed | iptables stopped
     name: iptables
@@ -104,7 +104,7 @@ service:
       CIS_ID:
       - 4.1.1
       NIST800-53R5:
-      - NA
+      - CA-9
     {{ end }}
   {{ end }}
 {{ end }}

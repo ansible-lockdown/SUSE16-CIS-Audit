@@ -16,5 +16,22 @@ command:
       - 6.2.4.4
       NIST800-53R5:
       - AU-9
+  cis_6_2_4_4_files:
+    title: 6.2.4.4 | Ensure audit log files group owner is configured | log files group root or audit
+    exit-status: 0
+    exec: |
+      d="$(dirname "$(awk -F= '/^\s*log_file\s*/{print $2}' /etc/audit/auditd.conf 2>/dev/null | xargs)")"
+      [ -d "$d" ] || { echo "FAIL: audit log directory not found from /etc/audit/auditd.conf"; exit 0; }
+      l_files="$(find "$d" -maxdepth 1 -type f -printf '%g %p\n' 2>/dev/null)" || echo "FAIL: cannot list files in $d"
+      printf '%s\n' "$l_files" | awk 'NF && $1 != "root" && $1 != "audit" {print "FAIL: " $2 " group " $1}'
+    stdout:
+      - '!/^FAIL:/'
+    meta:
+      server: 2
+      workstation: 2
+      CIS_ID:
+      - 6.2.4.4
+      NIST800-53R5:
+      - AU-9
   {{ end }}
 {{ end }}

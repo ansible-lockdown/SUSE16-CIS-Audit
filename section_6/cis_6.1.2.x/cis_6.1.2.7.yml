@@ -5,10 +5,12 @@
 command:
   rsyslog_no_imtcp:
     title: 6.1.2.7 | Ensure rsyslog is not configured to receive logs from a remote client
-    exec: grep -P '^\s*\$ModLoad\s+imtcp|^\s*\$InputTCPServerRun' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+    exec: grep -hPsi -- '^\h*(module\(load="?imtcp"?\)|input\(type="?imtcp"?\b|\$ModLoad\h+imtcp\b|\$InputTCPServerRun\b)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
     exit-status:
       or: [1, 2]
-    stdout: []
+    stdout:
+    - '!/./'
+    skip: {{ if index .Vars "suse16cis_system_is_log_server" }}true{{ else }}false{{ end }}
     meta:
       server: 1
       workstation: 1

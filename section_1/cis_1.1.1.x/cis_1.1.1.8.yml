@@ -17,9 +17,19 @@ command:
   blacklist_squashfs:
     title: 1.1.1.8 | Ensure squashfs kernel module is not available | blacklist
     exit-status: 0
-    exec: grep squashfs /etc/modprobe.d/*.conf
+    exec: modprobe --showconfig | grep -P -- '^blacklist\h+squashfs$'
     stdout:
-      - '/blacklist squashfs/'
+      - '/^blacklist squashfs$/'
+    meta:
+      server: 2
+      workstation: 2
+      CIS_ID: 1.1.1.8
+      NIST800-53R5: CM-7
+file:
+  sys_module_squashfs:
+    title: 1.1.1.8 | Ensure squashfs kernel module is not available | not loaded
+    path: /sys/module/squashfs
+    exists: false
     meta:
       server: 2
       workstation: 2

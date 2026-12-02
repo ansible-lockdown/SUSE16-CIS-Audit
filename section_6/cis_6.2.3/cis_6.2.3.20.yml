@@ -6,9 +6,11 @@ command:
   cis_6_2_3_20_cnf:
     title: 6.2.3.20 | Ensure session initiation information is collected | config
     exit-status: 0
-    exec: "grep -E -- 'path=/var/run/utmp' /etc/audit/rules.d/*.rules"
+    exec: "grep -E -- 'path=/var/(run/utmp|log/wtmp|log/btmp)' /etc/audit/rules.d/*.rules"
     stdout:
       - '/path=\/var\/run\/utmp -F perm=wa -k session/'
+      - '/path=\/var\/log\/wtmp -F perm=wa -k session/'
+      - '/path=\/var\/log\/btmp -F perm=wa -k session/'
     meta:
       server: 2
       workstation: 2
@@ -19,9 +21,11 @@ command:
   cis_6_2_3_20_live:
     title: 6.2.3.20 | Ensure session initiation information is collected | live
     exit-status: 0
-    exec: "auditctl -l | grep -E -- 'path=/var/run/utmp'"
+    exec: "auditctl -l | grep -E -- 'path=/var/(run/utmp|log/wtmp|log/btmp)'"
     stdout:
       - '/path=\/var\/run\/utmp -F perm=wa -F key=session/'
+      - '/path=\/var\/log\/wtmp -F perm=wa -F key=session/'
+      - '/path=\/var\/log\/btmp -F perm=wa -F key=session/'
     meta:
       server: 2
       workstation: 2

@@ -18,7 +18,7 @@ package:
   {{ end }}
   {{ if eq .Vars.suse16cis_time_sync_tool "chronyd" }}
   chrony_tool:
-    title: 2.3.1.1 | Ensure chrony is configured | timesyncd
+    title: 2.3.1.1 | Ensure chrony is configured | chrony
     name: chrony
     installed: true
     meta:

@@ -5,7 +5,7 @@
     {{ if not .Vars.suse16cis_ldap_server }}
       {{ if not .Vars.suse16cis_ldap_mask }}
 package:
-  {{- range mkSlice "openldap2" "openldap2_5" }}
+  {{- range mkSlice "openldap2" "openldap2_6" }}
   {{ . }}:
     title: 2.1.7 | Ensure ldap server services are not in use | {{ . }} pkg removed
     name: {{ . }}

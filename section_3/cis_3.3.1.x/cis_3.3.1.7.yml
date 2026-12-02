@@ -4,9 +4,26 @@
   {{ if .Vars.suse16cis_rule_3_3_1_7 }}
 kernel-param:
   net_ipv4_icmp_echo_ignore_broadcasts:
-    title: 3.3.1.7 | Ensure net.ipv4.icmp_echo_ignore_broadcasts is configured
+    title: 3.3.1.7 | Ensure net.ipv4.icmp_echo_ignore_broadcasts is configured | running config
     name: net.ipv4.icmp_echo_ignore_broadcasts
     value: '1'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.3.1.7
+      NIST800-53R5:
+      - CM-6
+command:
+  net_ipv4_icmp_echo_ignore_broadcasts_sysctl_conf:
+    title: 3.3.1.7 | Ensure net.ipv4.icmp_echo_ignore_broadcasts is configured | effective systemd-sysctl config
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?net(\.|/)ipv4(\.|/)icmp_echo_ignore_broadcasts\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "net.ipv4.icmp_echo_ignore_broadcasts=$l_value"
+    exit-status: 0
+    stdout:
+    - '/^net\.ipv4\.icmp_echo_ignore_broadcasts=1$/'
     meta:
       server: 1
       workstation: 1

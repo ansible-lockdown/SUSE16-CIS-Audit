@@ -2,9 +2,10 @@
 
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_3_3_1_1 }}
+  {{ if not .Vars.suse16cis_is_router }}
 kernel-param:
   net_ipv4_ip_forward:
-    title: 3.3.1.1 | Ensure net.ipv4.ip_forward is configured
+    title: 3.3.1.1 | Ensure net.ipv4.ip_forward is configured | running config
     name: net.ipv4.ip_forward
     value: '0'
     meta:
@@ -14,5 +15,23 @@ kernel-param:
       - 3.3.1.1
       NIST800-53R5:
       - CM-6
+command:
+  net_ipv4_ip_forward_sysctl_conf:
+    title: 3.3.1.1 | Ensure net.ipv4.ip_forward is configured | effective systemd-sysctl config
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?net(\.|/)ipv4(\.|/)ip_forward\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "net.ipv4.ip_forward=$l_value"
+    exit-status: 0
+    stdout:
+    - '/^net\.ipv4\.ip_forward=0$/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.3.1.1
+      NIST800-53R5:
+      - CM-6
+  {{ end }}
   {{ end }}
 {{ end }}

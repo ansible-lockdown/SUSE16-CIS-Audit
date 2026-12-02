@@ -3,13 +3,12 @@
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_5_1_20 }}
 command:
-  ssh_permit_root:
-    title: 5.1.20 | Ensure sshd PermitRootLogin is disabled | live
-    exec: "sshd -T 2>/dev/null | grep -i '^permitrootlogin' || true"
+  sshd_permitrootlogin:
+    title: 5.1.20 | Ensure sshd PermitRootLogin is disabled
+    exec: "sshd -T 2>/dev/null | grep -Ei '^permitrootlogin[[:space:]]'"
     exit-status: 0
     stdout:
-    - '/(?i)PermitRootLogin no/'
-    - '!/(?i)PermitRootLogin yes/'
+    - '/(?i)^permitrootlogin\s+no$/'
     meta:
       server: 1
       workstation: 1

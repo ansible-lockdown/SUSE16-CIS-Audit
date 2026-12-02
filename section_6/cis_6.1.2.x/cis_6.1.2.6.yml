@@ -3,11 +3,14 @@
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_6_1_2_6 }}
 command:
-  rsyslog_remote_logging_manual:
+  remote_syslog:
     title: 6.1.2.6 | Ensure rsyslog is configured to send logs to a remote log host
-    exec: echo "Manual check - verify rsyslog is configured to forward logs to a remote log server per site policy"
-    exit-status: 0
-    stdout: []
+    skip: {{ not .Vars.suse16cis_remote_log_server }}
+    exec: grep -Phsi -- '^\s*([^#]+\s+)?action\(([^#]+\s+)?\btarget="?[^#"]+"?\b' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+    exit-status:
+      or: [0, 1, 2]
+    stdout:
+    - '/target="?{{ .Vars.suse16cis_remote_log_host }}"?/'
     meta:
       server: 1
       workstation: 1

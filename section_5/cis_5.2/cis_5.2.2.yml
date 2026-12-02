@@ -5,10 +5,15 @@
 command:
   pty_sudoers_d:
     title: 5.2.2 | Ensure sudo commands use pty
-    exec: export PTY=`grep -q -Ei '^\s*Defaults\s+(\[^#]+,\s*)?use_pty' /etc/sudoers /etc/sudoers.d/*; echo $?` && if [[ $PTY == 0 ]];then echo OK ;fi
-    exit-status: 0
+    exec: "grep -rhPsi -- '^\\h*Defaults\\h+([^#\\n\\r]+,\\h*)?!?use_pty\\b' /etc/sudoers* /usr/etc/sudoers*"
+    exit-status:
+      or:
+      - 0
+      - 1
+      - 2
     stdout:
-    - 'OK'
+    - '/(?i)^\s*Defaults\s+([^#]+,\s*)?use_pty\b/'
+    - '!/(?i)^\s*Defaults\s+([^#]+,\s*)?!use_pty\b/'
     meta:
       server: 1
       workstation: 1

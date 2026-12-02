@@ -14,7 +14,7 @@ file:
       CIS_ID:
       - 6.2.4.10
       NIST800-53R5:
-      - AU-9
+      - AU-3
   /sbin/aureport_group:
     title: 6.2.4.10 | Ensure audit tools group owner is configured | /sbin/aureport
     path: /sbin/aureport
@@ -26,7 +26,7 @@ file:
       CIS_ID:
       - 6.2.4.10
       NIST800-53R5:
-      - AU-9
+      - AU-3
   /sbin/ausearch_group:
     title: 6.2.4.10 | Ensure audit tools group owner is configured | /sbin/ausearch
     path: /sbin/ausearch
@@ -38,7 +38,7 @@ file:
       CIS_ID:
       - 6.2.4.10
       NIST800-53R5:
-      - AU-9
+      - AU-3
   /sbin/auditd_group:
     title: 6.2.4.10 | Ensure audit tools group owner is configured | /sbin/auditd
     path: /sbin/auditd
@@ -50,7 +50,7 @@ file:
       CIS_ID:
       - 6.2.4.10
       NIST800-53R5:
-      - AU-9
+      - AU-3
   /sbin/augenrules_group:
     title: 6.2.4.10 | Ensure audit tools group owner is configured | /sbin/augenrules
     path: /sbin/augenrules
@@ -62,6 +62,6 @@ file:
       CIS_ID:
       - 6.2.4.10
       NIST800-53R5:
-      - AU-9
+      - AU-3
   {{ end }}
 {{ end }}

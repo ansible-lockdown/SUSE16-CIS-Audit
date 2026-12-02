@@ -20,9 +20,23 @@ command:
   lsmod_dccp:
     title: 3.2.3 | Ensure dccp kernel module is not available | running dccp
     exit-status: 1
-    exec: lsmod | grep -i dccp
+    exec: lsmod | grep -Ew '^dccp'
     stdout:
     - '!/^.*/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.2.3
+      NIST800-53R5:
+      - CM-7
+      - SI-4
+  blacklist_dccp:
+    title: 3.2.3 | Ensure dccp kernel module is not available | dccp deny listed
+    exit-status: 0
+    exec: "modprobe --showconfig | grep -P -- '^blacklist\\h+dccp$'"
+    stdout:
+    - '/^blacklist\s+dccp$/'
     meta:
       server: 1
       workstation: 1

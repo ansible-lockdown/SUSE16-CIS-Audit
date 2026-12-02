@@ -6,9 +6,10 @@ command:
   cis_6_2_3_21_cnf:
     title: 6.2.3.21 | Ensure login and logout events are collected | config
     exit-status: 0
-    exec: "grep -E -- 'path=/var/log/lastlog' /etc/audit/rules.d/*.rules"
+    exec: "grep -E -- 'path=/var/(log/lastlog|run/faillock)' /etc/audit/rules.d/*.rules"
     stdout:
       - '/path=\/var\/log\/lastlog -F perm=wa -k logins/'
+      - '/path=\/var\/run\/faillock -F perm=wa -k logins/'
     meta:
       server: 2
       workstation: 2
@@ -19,9 +20,10 @@ command:
   cis_6_2_3_21_live:
     title: 6.2.3.21 | Ensure login and logout events are collected | live
     exit-status: 0
-    exec: "auditctl -l | grep -E -- 'path=/var/log/lastlog'"
+    exec: "auditctl -l | grep -E -- 'path=/var/(log/lastlog|run/faillock)'"
     stdout:
       - '/path=\/var\/log\/lastlog -F perm=wa -F key=logins/'
+      - '/path=\/var\/run\/faillock -F perm=wa -F key=logins/'
     meta:
       server: 2
       workstation: 2

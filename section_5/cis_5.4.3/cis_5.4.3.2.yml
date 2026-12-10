@@ -5,12 +5,17 @@
 command:
   check_timeout:
     title: 5.4.3.2 | Ensure default user shell timeout is configured
-    exec: 'grep TMOUT /etc/profile.d/*.sh /etc/profile /etc/profile.d/*.sh| cut -d ":" -f2'
-    exit-status: 0
+    exec: "grep -Psi -- '^([^#\\n\\r]+)?\\bTMOUT' /etc/*bashrc /etc/profile /etc/profile.d/*.sh /usr/etc/profile.d/*.sh"
+    exit-status:
+      or:
+      - 0
+      - 1
+      - 2
     stdout:
-    - '/^(readonly |)TMOUT/'
-    - '/TMOUT=([1-8][0-9]{0,2}|900)$/'
-    - '/export TMOUT/'
+    - '/\bTMOUT=([1-9]|[1-9][0-9]|[1-8][0-9]{2}|900)\b/'
+    - '!/\bTMOUT=(0+|90[1-9]|9[1-9][0-9]|[1-9][0-9]{3,})\b/'
+    - '/(\breadonly\b.*\bTMOUT\b|\btypeset\s+-\S*r\S*\s+TMOUT\b)/'
+    - '/(\bexport\b.*\bTMOUT\b|\btypeset\s+-\S*x\S*\s+TMOUT\b)/'
     meta:
       server: 1
       workstation: 1

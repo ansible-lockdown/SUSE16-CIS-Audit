@@ -17,9 +17,19 @@ command:
   blacklist_jffs2:
     title: 1.1.1.6 | Ensure jffs2 kernel module is not available | blacklist
     exit-status: 0
-    exec: grep jffs2 /etc/modprobe.d/*.conf
+    exec: modprobe --showconfig | grep -P -- '^blacklist\h+jffs2$'
     stdout:
-      - '/blacklist jffs2/'
+      - '/^blacklist jffs2$/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID: 1.1.1.6
+      NIST800-53R5: CM-7
+file:
+  sys_module_jffs2:
+    title: 1.1.1.6 | Ensure jffs2 kernel module is not available | not loaded
+    path: /sys/module/jffs2
+    exists: false
     meta:
       server: 1
       workstation: 1

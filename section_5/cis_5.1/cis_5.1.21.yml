@@ -3,13 +3,12 @@
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_5_1_21 }}
 command:
-  ssh_userenv:
-    title: 5.1.21 | Ensure sshd PermitUserEnvironment is disabled | live
-    exec: "sshd -T 2>/dev/null | grep -i '^permituserenvironment' || true"
+  sshd_permituserenvironment:
+    title: 5.1.21 | Ensure sshd PermitUserEnvironment is disabled
+    exec: "sshd -T 2>/dev/null | grep -Ei '^permituserenvironment[[:space:]]'"
     exit-status: 0
     stdout:
-    - '/(?i)PermitUserEnvironment no/'
-    - '!/(?i)PermitUserEnvironment yes/'
+    - '/(?i)^permituserenvironment\s+no$/'
     meta:
       server: 1
       workstation: 1

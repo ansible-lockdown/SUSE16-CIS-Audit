@@ -3,16 +3,12 @@
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_5_1_11 }}
 command:
-  ssh_rhosts_live:
-    title: 5.1.11 | Ensure sshd IgnoreRhosts is enabled | live
-    exec: sshd -T | grep -i '^ignorerhosts'
-    exit-status:
-      or:
-      - 0
-      - 1
+  sshd_ignorerhosts:
+    title: 5.1.11 | Ensure sshd IgnoreRhosts is enabled
+    exec: "sshd -T 2>/dev/null | grep -Ei '^ignorerhosts[[:space:]]'"
+    exit-status: 0
     stdout:
-    - '/(?i)^ignorerhosts yes/'
-    - '!/(?i)^ignorerhosts no/'
+    - '/(?i)^ignorerhosts\s+yes$/'
     meta:
       server: 1
       workstation: 1

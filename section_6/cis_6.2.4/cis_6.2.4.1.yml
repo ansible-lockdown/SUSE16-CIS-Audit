@@ -7,7 +7,7 @@ command:
     title: 6.2.4.1 | Ensure the audit log file directory mode is configured
     exec: |
       d="$(dirname "$(awk -F= '/^\s*log_file\s*/{print $2}' /etc/audit/auditd.conf 2>/dev/null | xargs)")"
-      [ -d "$d" ] || exit 0
+      [ -d "$d" ] || { echo "FAIL: audit log directory not found from /etc/audit/auditd.conf"; exit 0; }
       find "$d" -maxdepth 0 -perm /0027 2>/dev/null || true
     exit-status: 0
     stdout: ['!/./']
@@ -17,19 +17,6 @@ command:
       CIS_ID:
       - 6.2.4.1
       NIST800-53R5:
-      - AU-8
-  auditd_log_group_configured:
-    title: 6.2.4.1 | Ensure the audit log file directory mode is configured | log_group
-    exec: "grep -Psi -- '^\\h*log_group\\h*=\\h*(root|adm)\\b' /etc/audit/auditd.conf || true"
-    exit-status: 0
-    stdout:
-    - '/^log_group\s*=\s*(root|adm)/'
-    meta:
-      server: 2
-      workstation: 2
-      CIS_ID:
-      - 6.2.4.1
-      NIST800-53R5:
-      - AU-8
+      - AU-3
   {{ end }}
 {{ end }}

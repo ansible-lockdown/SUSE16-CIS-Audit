@@ -17,9 +17,19 @@ command:
   blacklist_hfsplus:
     title: 1.1.1.5 | Ensure hfsplus kernel module is not available | blacklist
     exit-status: 0
-    exec: grep hfsplus /etc/modprobe.d/*.conf
+    exec: modprobe --showconfig | grep -P -- '^blacklist\h+hfsplus$'
     stdout:
-      - '/blacklist hfsplus/'
+      - '/^blacklist hfsplus$/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID: 1.1.1.5
+      NIST800-53R5: CM-7
+file:
+  sys_module_hfsplus:
+    title: 1.1.1.5 | Ensure hfsplus kernel module is not available | not loaded
+    path: /sys/module/hfsplus
+    exists: false
     meta:
       server: 1
       workstation: 1

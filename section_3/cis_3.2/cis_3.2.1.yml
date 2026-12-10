@@ -20,9 +20,23 @@ command:
   lsmod_atm:
     title: 3.2.1 | Ensure atm kernel module is not available | running atm
     exit-status: 1
-    exec: lsmod | grep -i atm
+    exec: lsmod | grep -Ew '^atm'
     stdout:
     - '!/^.*/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.2.1
+      NIST800-53R5:
+      - CM-7
+      - SI-4
+  blacklist_atm:
+    title: 3.2.1 | Ensure atm kernel module is not available | atm deny listed
+    exit-status: 0
+    exec: "modprobe --showconfig | grep -P -- '^blacklist\\h+atm$'"
+    stdout:
+    - '/^blacklist\s+atm$/'
     meta:
       server: 1
       workstation: 1

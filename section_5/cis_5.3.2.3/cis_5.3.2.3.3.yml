@@ -13,6 +13,7 @@ command:
     stdout:
     - '/etc\/pam.d\/common-password:password\s*required\s*pam_pwhistory.so.*use_authtok/'
     - '/etc\/pam.d\/common-password-pc:password\s*required\s*pam_pwhistory.so.*use_authtok/'
+    skip: {{ if hasKey .Vars "suse16cis_disruption_high" }}{{ not .Vars.suse16cis_disruption_high }}{{ else }}false{{ end }}
     meta:
       server: 1
       workstation: 1

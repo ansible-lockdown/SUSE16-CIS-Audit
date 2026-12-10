@@ -3,50 +3,29 @@
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_7_2_9 }}
 command:
-  bad_dot_files:
-    title: 7.2.9 | Ensure local interactive user dot files access is configured | bad dot files
-    exec: 'find /home/ -name "\.forward" -o -name "\.netrc" -o -name "\.rhosts"'
+  interactive_user_dot_files:
+    title: 7.2.9 | Ensure local interactive user dot files access is configured
+    exec: |
+      awk -F: 'NR == FNR { if ($0 ~ /^\// && $0 !~ /\/(nologin|false)$/) l_shells[$0] = 1; next } ($7 in l_shells) { print $1 ":" $6 }' /etc/shells /etc/passwd | while IFS=: read -r l_user l_home; do
+        [ -d "$l_home" ] || continue
+        l_group="$(id -gn "$l_user" 2>/dev/null)"
+        find "$l_home" -xdev -type f -name '.*' -printf '%m %u %g %p\n' 2>/dev/null | while read -r l_mode l_own l_grp l_file; do
+          case "${l_file##*/}" in
+            .forward|.rhost|.rhosts) echo "FAIL: $l_file exists"; continue ;;
+            .netrc|.bash_history) l_mask=0177 ;;
+            *) l_mask=0133 ;;
+          esac
+          [ $(( 0$l_mode & l_mask )) -gt 0 ] && echo "FAIL: $l_file is mode $l_mode"
+          [ "$l_own" != "$l_user" ] && echo "FAIL: $l_file is owned by $l_own, not $l_user"
+          [ "$l_grp" != "$l_group" ] && echo "FAIL: $l_file is group owned by $l_grp, not $l_group"
+        done
+      done
+      echo "scan_done"
     exit-status: 0
     timeout: {{ .Vars.timeout_ms }}
     stdout:
-    - '!/./'
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 7.2.9
-      NIST800-53R5:
-      - CM-1
-      - CM-2
-      - CM-6
-      - CM-7
-      - IA-5
-  dot_file_perms:
-    title: 7.2.9 | Ensure local interactive user dot files access is configured | dot files permissions
-    exec: 'find /home/ -name "\.*" -perm /g+w,o+w | grep -v .bash_history'
-    exit-status:
-      or:
-      - 0
-      - 1
-    stdout:
-    - '!/./'
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 7.2.9
-      NIST800-53R5:
-      - CM-1
-      - CM-2
-      - CM-6
-      - CM-7
-      - IA-5
-  dot_file_bash_history:
-    title: 7.2.9 | Ensure local interactive user dot files access is configured | bash_history files permissions
-    exec: 'find /home/ -name "\.bash_history" -perm /go+rwx'
-    exit-status: 0
-    stdout:
-    - '!/./'
+    - '/^scan_done$/'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: 1

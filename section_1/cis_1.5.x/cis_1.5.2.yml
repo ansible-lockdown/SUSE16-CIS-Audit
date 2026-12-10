@@ -15,14 +15,14 @@ kernel-param:
       NIST800-53R5: CM-6
 command:
   fs_protected_symlinks_conf:
-    title: 1.5.2 | Ensure fs.protected_symlinks is configured | conf
-    exec: grep "fs.protected_symlinks" /etc/sysctl.conf /etc/sysctl.d/* 2>/dev/null
-    exit-status:
-      or:
-      - 0
-      - 2
+    title: 1.5.2 | Ensure fs.protected_symlinks is configured | effective persistent setting
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?fs(\.|/)protected_symlinks\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "fs.protected_symlinks=$l_value"
+    exit-status: 0
     stdout:
-    - '/.*:fs.protected_symlinks\s*=\s*1/'
+    - '/^fs\.protected_symlinks=1$/'
     meta:
       server: 2
       workstation: 2

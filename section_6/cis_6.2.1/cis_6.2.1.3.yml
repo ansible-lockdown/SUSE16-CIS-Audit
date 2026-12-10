@@ -20,8 +20,8 @@ command:
     exec: grep audit= /proc/cmdline
     exit-status: 0
     stdout:
-    - '/^BOOT_IMAGE=.*\saudit=1/'
-    - '!/^BOOT_IMAGE=.*\saudit=0/'
+    - '/(^|\s)audit=1(\s|$)/'
+    - '!/(^|\s)audit=0(\s|$)/'
     meta:
       server: 2
       workstation: 2

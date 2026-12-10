@@ -4,12 +4,23 @@
   {{ if .Vars.suse16cis_rule_3_1_2 }}
 command:
   wireless_disabled:
-    title: 3.1.2 | Ensure wireless interfaces are not available | MANUAL
+    title: 3.1.2 | Ensure wireless interfaces are not available
+    exec: |
+      l_fail=""
+      for l_dir in $(find /sys/class/net/*/ -type d -name wireless 2>/dev/null); do
+        l_iface="$(dirname "$l_dir")"
+        l_path="$(readlink -e "$l_iface/device/driver/module")" || { echo "FAIL - $(basename "$l_iface") driver is built into the kernel"; l_fail="yes"; continue; }
+        l_mod="$(basename "$l_path")"
+        modprobe -n -v "$l_mod" 2>/dev/null | grep -Pq -- '^\h*install\h+(/usr)?/bin/(true|false)\b' || { echo "FAIL - $l_mod is loadable"; l_fail="yes"; }
+        lsmod | awk '{print $1}' | grep -qx "$l_mod" && { echo "FAIL - $l_mod is loaded"; l_fail="yes"; }
+        modprobe --showconfig 2>/dev/null | grep -Pq -- "^\h*blacklist\h+$l_mod\b" || { echo "FAIL - $l_mod is not deny listed"; l_fail="yes"; }
+      done
+      [ -z "$l_fail" ] && echo "PASS"
+      exit 0
     exit-status: 0
-    exec: "if [ $(find /sys/class/net/*/ -type d -name wireless) ]; then echo MANUAL; else echo OK; fi"
     stdout:
-    - '/^OK/'
-    - '!/^MANUAL/'
+    - '/^PASS$/'
+    - '!/FAIL/'
     meta:
       server: 1
       workstation: NA

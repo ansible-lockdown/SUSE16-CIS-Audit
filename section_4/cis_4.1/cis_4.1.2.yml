@@ -2,7 +2,7 @@
 
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_4_1_2 }}
-    {{ if eq .Vars.suse16cis_firewall "firewalld" }}
+    {{ if and (eq .Vars.suse16cis_firewall "firewalld") (eq .Vars.suse16cis_firewall_package "firewalld") }}
 command:
   cis_4_1_2:
     title: 4.1.2 | Ensure firewalld backend is configured
@@ -16,7 +16,7 @@ command:
       CIS_ID:
       - 4.1.2
       NIST800-53R5:
-      - NA
+      - CA-9
     {{ end }}
   {{ end }}
 {{ end }}

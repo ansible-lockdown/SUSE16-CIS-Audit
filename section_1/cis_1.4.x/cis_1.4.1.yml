@@ -12,8 +12,8 @@
       group: root
       mode: "0600"
       contents:
-      - '/^\s*set superusers={{ .Vars.suse16cis_grub_user }}/'
-      - '/^\s*password_pbkdf2.*\s{{ .Vars.suse16cis_bootloader_password_hash }}\'
+      - '/^\s*set superusers="?{{ .Vars.suse16cis_grub_user }}"?\s*$/'
+      - '/^\s*password_pbkdf2\s+{{ .Vars.suse16cis_grub_user }}\s+{{ .Vars.suse16cis_bootloader_password_hash }}\s*$/'
       meta:
         server: 1
         workstation: 1

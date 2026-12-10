@@ -15,15 +15,14 @@ kernel-param:
       NIST800-53R5: CM-6
 command:
   fs_suid_dumpable_conf:
-    title: 1.5.3 | Ensure fs.suid_dumpable is configured | conf
-    exec: grep "fs.suid_dumpable" /etc/sysctl.conf /etc/sysctl.d/* 2>/dev/null
-    exit-status:
-      or:
-      - 0
-      - 2
+    title: 1.5.3 | Ensure fs.suid_dumpable is configured | effective persistent setting
+    exec: |
+      l_sysctl="$(readlink -e /usr/lib/systemd/systemd-sysctl || readlink -e /lib/systemd/systemd-sysctl)"
+      l_value="$("$l_sysctl" --cat-config 2>/dev/null | grep -Pi -- '^\h*-?fs(\.|/)suid_dumpable\h*=' | tail -n 1 | cut -d= -f2 | xargs)"
+      echo "fs.suid_dumpable=$l_value"
+    exit-status: 0
     stdout:
-    - '/.*:fs.suid_dumpable\s*=\s*0/'
-    - '!/.*:fs.suid_dumpable\s*=\s*[1-9]/'
+    - '/^fs\.suid_dumpable=0$/'
     meta:
       server: 1
       workstation: 1

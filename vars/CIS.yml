@@ -25,6 +25,12 @@ run_heavy_tests: true
 #  True is BIOS based system else set to false
 suse16cis_legacy_boot: false
 
+# Set by the role when the host is an AWS EC2 instance
+system_is_ec2: false
+
+# Mirrors the role toggle: controls the role only changes when true (5.4.2.1, 5.4.2.2, 5.4.2.7, 5.4.2.8) are skipped when false
+suse16cis_disruption_high: true
+
 ##
 ## Rule-specific switches
 ##
@@ -596,8 +602,6 @@ suse16cis_message_server: false  # This is for messaging dovecot and cyrus-imap
 suse16cis_message_mask: false
 suse16cis_nfs_server: true
 suse16cis_nfs_mask: true
-suse16cis_nis_server: true  # set to mask if nis client required
-suse16cis_nis_mask: false
 suse16cis_print_server: false  # replaces cups
 suse16cis_print_mask: false
 suse16cis_rpc_server: true
@@ -639,10 +643,6 @@ suse16cis_ftp_client: false
 # are skipped.
 suse16cis_is_router: false
 
-## IPv4 requirement toggle
-# This variable governs whether ipv4 is enabled or disabled.
-suse16cis_ipv4_required: true
-
 ## IPv6 requirement toggle
 # This variable governs whether ipv6 is enabled or disabled.
 suse16cis_ipv6_required: false
@@ -668,9 +668,8 @@ suse16cis_bluetooth_mask: false
 # This variable represents the toggle for which firewall package is used.
 # This only allows firewalld setting to anything else will skip these controls in section 4
 suse16cis_firewall: "firewalld"
-
-# Set this to be the default zone for firewalld
-suse16cis_default_zone: public
+# Firewall package the role manages (role gate for 4.1.x); both must be firewalld for the 4.1 firewalld tests
+suse16cis_firewall_package: "firewalld"
 
 # Zone to be used by the loopback interface
 suse16cis_loopback_zone: trusted
@@ -688,12 +687,6 @@ suse16cis_sshd_ciphers:
   - aes256-ctr
   - aes192-ctr
   - aes128-ctr
-suse16cis_sshd_weak_ciphers:
-  - 3des-cbc
-  - aes128-cbc
-  - aes192-cbc
-  - aes256-cbc
-  - chacha20-poly1305@openssh.com
 
 # This variable is used to state the key exchange algorithms used to establish secure encryption
 # keys during the initial connection setup.
@@ -764,6 +757,14 @@ suse16cis_use_pam_config: true
 suse16cis_pass_max_days: "365"
 suse16cis_pass_min_days: "1"
 suse16cis_pass_warn_age: "7"
+# Existing accounts are only changed by the role when these are true; the per-account checks are skipped otherwise
+suse16cis_force_user_maxdays: false
+suse16cis_force_user_mindays: false
+suse16cis_force_user_warnage: false
+# 5.4.1.5 maximum INACTIVE days for existing interactive accounts
+suse16cis_pass_inactive_lock_days: 45
+# 5.4.2.7 system accounts allowed to keep a login shell
+suse16cis_system_users_shell: []
 
 ##
 ## Section 6 Control Variables
@@ -827,7 +828,7 @@ suse16cis_syslog: journald
 suse16cis_journald_systemmaxuse: 10M
 ## Control 6.2.1.3 - Ensure journald log rotation is configured per site policy
 # Current variable configures the amount of disk space to keep free for other uses.
-suse16cis_journald_systemkeepfree: 100G
+suse16cis_journald_systemkeepfree: 500M
 ## Control 6.2.1.3 - Ensure journald log rotation is configured per site policy
 # This variable configures how much disk space the journal may use up at most.
 # Similar with 'suse16cis_journald_systemmaxuse', but related to runtime space.
@@ -835,7 +836,7 @@ suse16cis_journald_runtimemaxuse: 10M
 ## Control 6.2.1.3 - Ensure journald log rotation is configured per site policy
 # This variable configures the actual amount of disk space to keep free
 # Similar with 'suse16cis_journald_systemkeepfree', but related to runtime space.
-suse16cis_journald_runtimekeepfree: 100G
+suse16cis_journald_runtimekeepfree: 50M
 ## Control 6.2.1.3 - Ensure journald log rotation is configured per site policy
 # Current variable governs the settings for log retention(how long the log files will be kept).
 # Thus, it specifies the maximum time to store entries in a single journal
@@ -851,6 +852,8 @@ suse16cis_journald_maxfilesec: 1month
 # remote log server. If set to 'false', the configuration of the 'omfwd' plugin, used to provide forwarding
 # over UDP or TCP, will not be performed.
 suse16cis_remote_log_server: false
+# 6.1.2.7 set true when this host is a log server (imtcp allowed, test skipped)
+suse16cis_system_is_log_server: false
 ## Control 6.2.3.6 - Ensure rsyslog is configured to send logs to a remote log host
 # This variable configures the value of the 'target' parameter to be configured when enabling
 # forwarding syslog messages to a remote log server, thus configuring the actual FQDN/IP address of the
@@ -881,31 +884,6 @@ suse16cis_remote_log_retrycount: 100
 # For this value to be reflected in the configuration, the variable which enables the automatic configuration
 # of rsyslog forwarding must be enabled('suse16cis_remote_log_server: true').
 suse16cis_remote_log_queuesize: 1000
-
-## Control 6.2.2.1.2 - Ensure systemd-journal-remote is configured
-# 'suse16cis_journal_upload_url' is the ip address to upload the journal entries to
-#  URL value may specify either just the hostname or both the protocol and hostname. 'https' is the default. The port
-#  number may be specified after a colon (":"), otherwise 19532 will be used by default.
-suse16cis_journal_upload_url: 192.168.50.42
-## The paths below have the default paths/files, but allow user to create custom paths/filenames
-
-## Control 6.2.2.1.2 - Ensure systemd-journal-remote is configured
-# The filename in which the correct configuration shoud be stored in /etc/systemd/journal-upload.conf.d/
-suse16cis_journal_remote_upload_config_file: remote_upload.conf
-# This variable specifies the path to the private key file used by the remote journal
-# server to authenticate itself to the client. This key is used alongside the server's
-# public certificate to establish secure communication.
-suse16cis_journal_upload_serverkeyfile: "/etc/ssl/private/journal-upload.pem"
-## Control 6.2.2.1.2 - Ensure systemd-journal-remote is configured
-# This variable specifies the path to the public certificate file of the remote journal
-# server. This certificate is used to verify the authenticity of the remote server.
-suse16cis_journal_servercertificatefile: "/etc/ssl/certs/journal-upload.pem"
-## Control 6.2.2.1.2 - Ensure systemd-journal-remote is configured
-# This variable specifies the path to a file containing one or more public certificates
-# of certificate authorities (CAs) that the client trusts. These trusted certificates are used
-# to validate the authenticity of the remote server's certificate.
-suse16cis_journal_trustedcertificatefile: "/etc/ssl/ca/trusted.pem"
-# ATTENTION: Uncomment the keyword below when values are set!
 
 # Controls 6.2.2.x journald configuration files
 # Best parctice is to use configuration files rather than a default conf.

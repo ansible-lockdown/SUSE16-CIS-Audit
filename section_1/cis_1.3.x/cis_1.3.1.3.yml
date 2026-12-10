@@ -9,7 +9,7 @@ file:
     path: /etc/selinux/config
     exists: true
     contents:
-    - '/(?i)SELINUXTYPE=(targeted|mls)/'
+    - '/(?i)^\s*SELINUXTYPE\s*=\s*(targeted|mls)\b/'
     - '!/(?i)SELINUXTYPE=(disabled|off|false)/'
     meta:
       server: 1

@@ -2,7 +2,7 @@
 
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_4_1_6 }}
-    {{ if eq .Vars.suse16cis_firewall "firewalld" }}
+    {{ if and (eq .Vars.suse16cis_firewall "firewalld") (eq .Vars.suse16cis_firewall_package "firewalld") }}
 command:
   cis_4_1_6_ipv4:
     title: 4.1.6 | Ensure firewalld loopback source address traffic is configured

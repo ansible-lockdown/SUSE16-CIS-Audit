@@ -2,12 +2,14 @@
 
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_5_4_1_4 }}
-file:
+command:
   login_defs_hashing:
     title: 5.4.1.4 | Ensure strong password hashing algorithm is configured
-    path: /etc/login.defs
-    exists: true
-    contents:
+    exec: |
+      l_file="/etc/login.defs"; [ -f "$l_file" ] || l_file="/usr/etc/login.defs"
+      grep -E '^\s*ENCRYPT_METHOD\b' "$l_file"
+    exit-status: 0
+    stdout:
     - '/^ENCRYPT_METHOD (SHA512|YESCRYPT)/'
     meta:
       server: 1

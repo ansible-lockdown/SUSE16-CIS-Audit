@@ -3,16 +3,12 @@
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_5_1_10 }}
 command:
-  ssh_hostbased_auth_live:
-    title: 5.1.10 | Ensure sshd HostbasedAuthentication is disabled | live
-    exec: sshd -T | grep -i '^hostbasedauthentication'
-    exit-status:
-      or:
-      - 0
-      - 1
+  sshd_hostbasedauthentication:
+    title: 5.1.10 | Ensure sshd HostbasedAuthentication is disabled
+    exec: "sshd -T 2>/dev/null | grep -Ei '^hostbasedauthentication[[:space:]]'"
+    exit-status: 0
     stdout:
-    - '/(?i)^hostbasedauthentication no/'
-    - '!/(?i)^hostbasedauthentication yes/'
+    - '/(?i)^hostbasedauthentication\s+no$/'
     meta:
       server: 1
       workstation: 1

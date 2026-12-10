@@ -3,13 +3,12 @@
 {{ if .Vars.suse16cis_level_1 }}
   {{ if .Vars.suse16cis_rule_5_1_22 }}
 command:
-  ssh_usepam:
-    title: 5.1.22 | Ensure sshd UsePAM is enabled | live
-    exec: "sshd -T 2>/dev/null | grep -i '^usepam' || true"
+  sshd_usepam:
+    title: 5.1.22 | Ensure sshd UsePAM is enabled
+    exec: "sshd -T 2>/dev/null | grep -Ei '^usepam[[:space:]]'"
     exit-status: 0
     stdout:
-    - '/(?i)UsePAM yes/'
-    - '!/(?i)UsePAM no/'
+    - '/(?i)^usepam\s+yes$/'
     meta:
       server: 1
       workstation: 1

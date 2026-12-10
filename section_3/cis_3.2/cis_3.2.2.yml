@@ -20,9 +20,23 @@ command:
   lsmod_can:
     title: 3.2.2 | Ensure can kernel module is not available | running can
     exit-status: 1
-    exec: lsmod | grep -i can
+    exec: lsmod | grep -Ew '^can'
     stdout:
     - '!/^.*/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 3.2.2
+      NIST800-53R5:
+      - CM-7
+      - SI-4
+  blacklist_can:
+    title: 3.2.2 | Ensure can kernel module is not available | can deny listed
+    exit-status: 0
+    exec: "modprobe --showconfig | grep -P -- '^blacklist\\h+can$'"
+    stdout:
+    - '/^blacklist\s+can$/'
     meta:
       server: 1
       workstation: 1

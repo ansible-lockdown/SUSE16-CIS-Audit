@@ -21,7 +21,7 @@ command:
     exit-status: 0
     exec: "auditctl -l | grep user_emulation"
     stdout:
-      - '/-a always,exit -F arch=b64 -S execve -C uid!=euid -F auid!=-1 -F key=user_emulation/'
+      - '/-a always,exit -F arch=b64 -S execve -C uid!=euid -F auid!=(unset|-1|4294967295) -F key=user_emulation/'
     meta:
       server: 2
       workstation: 2

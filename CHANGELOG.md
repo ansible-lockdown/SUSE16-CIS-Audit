@@ -3,6 +3,10 @@
 # Based on CIS SUSE Linux Enterprise 16 Benchmark v1.0.0
 
 ## CIS Benchmark 1.0.0
+## December 2026 - QA fixes
+
+- 6.2.3.2 running rule accepts auid!=unset, -1 or 4294967295
+
 ## November 2026 - QA fixes
 
 - vars: unused suse16cis_journal_* upload vars removed

@@ -5,6 +5,10 @@
 ## CIS Benchmark 1.0.0
 ## December 2026 - QA fixes
 
+- 1.6.2 crypto policy applied check
+- 1.6.6, 1.6.7 effective SSH ciphers per back end, including the openssh scope
+- 5.4.1.1-5.4.1.3 values checked against the benchmark ranges
+- 6.2.1.2 syscall auditing not suppressed by a task,never rule
 - 6.2.3.2 running rule accepts auid!=unset, -1 or 4294967295
 
 ## November 2026 - QA fixes

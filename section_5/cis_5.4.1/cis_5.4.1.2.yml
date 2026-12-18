@@ -10,8 +10,7 @@ command:
       grep -E '^\s*PASS_MIN_DAYS\b' "$l_file"
     exit-status: 0
     stdout:
-    - '/^PASS_MIN_DAYS\s[1-9]/'
-    - '!/^PASS_MIN_DAYS\s0/'
+    - '/^\s*PASS_MIN_DAYS\s+[1-9][0-9]*\b/'
     meta:
       server: 2
       workstation: 2
